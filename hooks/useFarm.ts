@@ -5,7 +5,11 @@ import type { AnimalId, CropId, FarmState } from '@/types/farm';
 import { initialFarm } from '@/utils/constants';
 import { ANIMALS, CROPS } from '@/utils/farmCatalog';
 
+<<<<<<< Updated upstream
 function withXp(farm: FarmState, amount: number): Pick<FarmState, 'xp' | 'level' | 'energy'> {
+=======
+function withXp(farm: FarmState, amount: number): Pick<FarmState, 'xp' | 'level'> {
+>>>>>>> Stashed changes
   const xp = farm.xp + amount;
   return {
     xp,
@@ -99,6 +103,7 @@ export function useFarm() {
     setFarm((current) => {
       if (!current) return current;
       const plot = current.plots[index];
+<<<<<<< Updated upstream
       if (
         !plot ||
         Date.now() - plot.plantedAt + plot.wateredMs >= CROPS[plot.cropId].growMs ||
@@ -106,8 +111,14 @@ export function useFarm() {
       ) {
         return current;
       }
+=======
+      if (!plot) return current;
+      const crop = CROPS[plot.cropId];
+      const elapsed = Date.now() - plot.plantedAt + plot.wateredMs;
+      if (elapsed >= crop.growMs) return current;
+>>>>>>> Stashed changes
       const plots = [...current.plots];
-      plots[index] = { ...plot, wateredMs: Math.min(15_000, plot.wateredMs + 6_000) };
+      plots[index] = { ...plot, wateredMs: plot.wateredMs + Math.min(6_000, crop.growMs - elapsed) };
       return { ...current, plots, ...withXp(current, 1) };
     });
   };
@@ -116,7 +127,13 @@ export function useFarm() {
     setFarm((current) => {
       if (!current) return current;
       const plot = current.plots[index];
+<<<<<<< Updated upstream
       if (!plot || Date.now() - plot.plantedAt + plot.wateredMs < CROPS[plot.cropId].growMs) return current;
+=======
+      if (!plot) return current;
+      const crop = CROPS[plot.cropId];
+      if (Date.now() - plot.plantedAt + plot.wateredMs < crop.growMs) return current;
+>>>>>>> Stashed changes
       const plots = [...current.plots];
       plots[index] = null;
       return {

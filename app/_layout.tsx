@@ -8,6 +8,7 @@ export default function RootLayout() {
       <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />
+<<<<<<< Updated upstream
         <Stack.Screen
           name="farm"
           options={{
@@ -16,6 +17,10 @@ export default function RootLayout() {
             fullScreenGestureEnabled: false,
           }}
         />
+=======
+        <Stack.Screen name="farm" options={{ orientation: 'landscape' }} />
+        <Stack.Screen name="village" options={{ orientation: 'landscape' }} />
+>>>>>>> Stashed changes
       </Stack>
     </>
   );
