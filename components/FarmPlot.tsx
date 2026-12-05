@@ -1,8 +1,7 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text } from 'react-native';
 
 import type { FarmPlot as FarmPlotData } from '@/types/farm';
-
-const GROWTH_TIME_MS = 20_000;
+import { CROPS } from '@/utils/farmCatalog';
 
 type FarmPlotProps = {
   plot: FarmPlotData | null;
@@ -11,41 +10,48 @@ type FarmPlotProps = {
 };
 
 export function FarmPlot({ plot, now, onPress }: FarmPlotProps) {
-  const elapsed = plot ? now - plot.plantedAt : 0;
-  const ready = plot !== null && elapsed >= GROWTH_TIME_MS;
-  const stage = plot ? Math.min(3, Math.floor((elapsed / GROWTH_TIME_MS) * 3)) : 0;
-  const cropEmoji = ready ? '🥕' : stage === 0 ? '🌱' : stage === 1 ? '🌿' : '🥬';
+  const crop = plot ? CROPS[plot.cropId] : null;
+  const elapsed = plot ? now - plot.plantedAt + plot.wateredMs : 0;
+  const ready = crop !== null && elapsed >= crop.growMs;
+  const stage = crop ? Math.min(3, Math.floor((elapsed / crop.growMs) * 4)) : -1;
+  const cropEmoji = !crop
+    ? '＋'
+    : ready
+      ? crop.emoji
+      : stage === 0
+        ? '🌰'
+        : stage === 1
+          ? '🌱'
+          : stage === 2
+            ? crop.emoji
+            : `${crop.emoji}✨`;
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={plot ? (ready ? 'Colher cenoura' : 'Cenoura crescendo') : 'Canteiro vazio'}
+      accessibilityLabel={crop ? `${crop.name}, ${ready ? 'pronta para colher' : 'crescendo'}` : 'Escolher semente para este canteiro'}
       onPress={onPress}
-      style={({ pressed }) => [styles.plot, ready && styles.readyPlot, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.plot,
+        ready && styles.readyPlot,
+        !crop && styles.emptyPlot,
+        pressed && styles.pressed,
+      ]}
     >
-      {plot ? (
-        <>
-          <Text style={styles.crop}>{cropEmoji}</Text>
-          <Text style={styles.caption}>{ready ? 'colher!' : 'crescendo'}</Text>
-        </>
-      ) : (
-        <>
-          <View style={styles.emptyCircle}>
-            <Text style={styles.plus}>＋</Text>
-          </View>
-          <Text style={styles.caption}>plantar</Text>
-        </>
-      )}
+      <Text style={[styles.crop, !crop && styles.plus]}>{cropEmoji}</Text>
+      <Text style={styles.caption}>
+        {!crop ? 'plantar' : ready ? 'colher' : `${Math.max(0, Math.ceil((crop.growMs - elapsed) / 1000))}s`}
+      </Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  plot: { width: '18%', aspectRatio: 0.92, backgroundColor: '#C79565', borderRadius: 12, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#AE8055' },
-  readyPlot: { backgroundColor: '#8CC979', borderColor: '#71B768' },
-  pressed: { opacity: 0.75, transform: [{ scale: 0.96 }] },
-  crop: { fontSize: 24 },
-  caption: { color: '#FFF8E9', fontSize: 7, fontWeight: '900', marginTop: 2 },
-  emptyCircle: { width: 21, height: 21, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' },
-  plus: { color: '#FFF7E7', fontSize: 15, lineHeight: 19 },
+  plot: { width: '18.5%', height: '17.5%', backgroundColor: '#AD7951', borderRadius: 9, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#986A45' },
+  emptyPlot: { backgroundColor: '#A87950', borderColor: '#C49965' },
+  readyPlot: { backgroundColor: '#79B957', borderColor: '#5D9C46' },
+  pressed: { opacity: 0.75, transform: [{ scale: 0.95 }] },
+  crop: { fontSize: 20 },
+  plus: { color: '#FFF3D7', fontSize: 18 },
+  caption: { color: '#FFF8E9', fontSize: 7, fontWeight: '900', marginTop: 1 },
 });

@@ -3,7 +3,6 @@ import { Text } from 'react-native';
 
 const icons: Record<string, string> = {
   index: '🏡',
-  farm: '🌱',
 };
 
 export default function TabLayout() {
@@ -28,7 +27,6 @@ export default function TabLayout() {
       })}
     >
       <Tabs.Screen name="index" options={{ title: 'Início' }} />
-      <Tabs.Screen name="farm" options={{ title: 'Minha fazenda' }} />
     </Tabs>
   );
 }
