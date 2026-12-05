@@ -1,94 +1,100 @@
 import { useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import type { Operation } from '@/types/farm';
 import { generateMathQuestion } from '@/utils/mathGenerator';
 
 type MathModalProps = {
   level: number;
-  cost: number;
-  canAfford: boolean;
+  operation: Operation;
+  title: string;
+  emoji: string;
+  description: string;
   onClose: () => void;
   onCorrect: () => void;
 };
 
+const operationNames: Record<Operation, string> = {
+  addition: 'adição',
+  subtraction: 'subtração',
+  multiplication: 'multiplicação',
+  division: 'divisão',
+};
+
 export function MathModal({
   level,
-  cost,
-  canAfford,
+  operation,
+  title,
+  emoji,
+  description,
   onClose,
   onCorrect,
 }: MathModalProps) {
-  const [question, setQuestion] = useState(() => generateMathQuestion(level));
+  const [question, setQuestion] = useState(() => generateMathQuestion(level, operation));
   const [answer, setAnswer] = useState('');
   const [message, setMessage] = useState('');
 
   const checkAnswer = () => {
-    if (!canAfford) {
-      setMessage('Venda algumas cenouras para juntar moedinhas primeiro! 🪙');
-      return;
-    }
     if (answer.trim() === '' || !Number.isFinite(Number(answer))) {
-      setMessage('Digite sua resposta para tentarmos juntos 😊');
+      setMessage('Digite sua resposta e vamos tentar juntos 😊');
       return;
     }
     if (Number(answer) === question.answer) {
       onCorrect();
       return;
     }
-    setMessage('Quase! Vamos tentar outra continha 😊');
-    setQuestion(generateMathQuestion(level));
+    setMessage('Quase! Aqui vai outra continha. Você consegue! 💚');
+    setQuestion(generateMathQuestion(level, operation));
     setAnswer('');
   };
 
   return (
-    <Modal animationType="fade" transparent visible onRequestClose={onClose}>
-      <View style={styles.backdrop}>
-        <View style={styles.card}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Fechar" onPress={onClose} style={styles.close}>
-            <Text style={styles.closeText}>✕</Text>
-          </Pressable>
-          <Text style={styles.illustration}>🥕</Text>
-          <Text style={styles.title}>Uma continha para a horta!</Text>
-          <Text style={styles.description}>Resolva para ganhar um pacotinho com 5 sementes.</Text>
-          <View style={styles.questionBox}>
-            <Text style={styles.question}>{question.prompt}</Text>
-          </View>
-          <TextInput
-            accessibilityLabel="Sua resposta"
-            keyboardType="number-pad"
-            maxLength={3}
-            onChangeText={setAnswer}
-            onSubmitEditing={checkAnswer}
-            placeholder="Sua resposta"
-            placeholderTextColor="#A1AA9F"
-            returnKeyType="done"
-            style={styles.input}
-            value={answer}
-          />
-          {message ? <Text accessibilityLiveRegion="polite" style={styles.message}>{message}</Text> : null}
-          <Pressable accessibilityRole="button" onPress={checkAnswer} style={styles.answerButton}>
-            <Text style={styles.answerButtonText}>Responder 🌟</Text>
-          </Pressable>
-          <Text style={styles.price}>Pacote de sementes · {cost} 🪙</Text>
+    <View accessibilityViewIsModal style={styles.overlay}>
+      <View style={styles.card}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Fechar" onPress={onClose} style={styles.close}>
+          <Text style={styles.closeText}>✕</Text>
+        </Pressable>
+        <Text style={styles.illustration}>{emoji}</Text>
+        <Text style={styles.title}>{title}</Text>
+        <Text style={styles.description}>{description}</Text>
+        <View style={styles.questionBox}>
+          <Text style={styles.question}>{question.prompt}</Text>
         </View>
+        <TextInput
+          accessibilityLabel="Sua resposta"
+          keyboardType="number-pad"
+          maxLength={3}
+          onChangeText={setAnswer}
+          onSubmitEditing={checkAnswer}
+          placeholder="Sua resposta"
+          placeholderTextColor="#A1AA9F"
+          returnKeyType="done"
+          style={styles.input}
+          value={answer}
+        />
+        {message ? <Text accessibilityLiveRegion="polite" style={styles.message}>{message}</Text> : null}
+        <Pressable accessibilityRole="button" onPress={checkAnswer} style={styles.answerButton}>
+          <Text style={styles.answerButtonText}>Responder 🌟</Text>
+        </Pressable>
+        <Text style={styles.category}>Matemática da fazenda · {operationNames[operation]}</Text>
       </View>
-    </Modal>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(35,51,37,0.52)', justifyContent: 'center', paddingHorizontal: 22 },
-  card: { alignItems: 'center', backgroundColor: '#FFFEF8', borderRadius: 26, padding: 22, paddingTop: 25 },
-  close: { position: 'absolute', top: 13, right: 14, width: 32, height: 32, borderRadius: 16, backgroundColor: '#F0F3EA', alignItems: 'center', justifyContent: 'center' },
-  closeText: { color: '#68756A', fontSize: 15, fontWeight: '800' },
-  illustration: { fontSize: 43 },
-  title: { color: '#344B37', fontSize: 19, fontWeight: '900', textAlign: 'center', marginTop: 7 },
-  description: { color: '#7C8779', fontSize: 12, textAlign: 'center', marginTop: 6, lineHeight: 18 },
-  questionBox: { width: '100%', backgroundColor: '#F0F6E8', borderRadius: 18, paddingVertical: 12, paddingHorizontal: 15, alignItems: 'center', marginTop: 17 },
-  question: { color: '#3C6944', fontSize: 18, fontWeight: '900', lineHeight: 25, textAlign: 'center' },
-  input: { width: '100%', height: 49, borderColor: '#DDE6D7', borderWidth: 2, borderRadius: 15, marginTop: 12, textAlign: 'center', fontSize: 19, fontWeight: '800', color: '#344B37' },
-  message: { color: '#6A855D', textAlign: 'center', fontSize: 11, marginTop: 9, lineHeight: 16 },
-  answerButton: { width: '100%', backgroundColor: '#39894F', borderRadius: 15, minHeight: 48, alignItems: 'center', justifyContent: 'center', marginTop: 13 },
-  answerButtonText: { color: '#FFFFFF', fontSize: 14, fontWeight: '900' },
-  price: { color: '#9AA194', fontSize: 10, marginTop: 12 },
+  overlay: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 20, elevation: 20, backgroundColor: 'rgba(25,42,30,0.58)', justifyContent: 'center', alignItems: 'center', paddingHorizontal: 20 },
+  card: { width: '100%', maxWidth: 430, alignItems: 'center', backgroundColor: '#FFFEF8', borderRadius: 24, padding: 18, paddingTop: 16 },
+  close: { position: 'absolute', top: 10, right: 11, width: 30, height: 30, borderRadius: 15, backgroundColor: '#F0F3EA', alignItems: 'center', justifyContent: 'center' },
+  closeText: { color: '#68756A', fontSize: 14, fontWeight: '800' },
+  illustration: { fontSize: 35 },
+  title: { color: '#344B37', fontSize: 18, fontWeight: '900', textAlign: 'center', marginTop: 3 },
+  description: { color: '#7C8779', fontSize: 11, textAlign: 'center', marginTop: 4, lineHeight: 16 },
+  questionBox: { width: '100%', backgroundColor: '#F0F6E8', borderRadius: 16, paddingVertical: 9, paddingHorizontal: 12, alignItems: 'center', marginTop: 11 },
+  question: { color: '#3C6944', fontSize: 19, fontWeight: '900', lineHeight: 25, textAlign: 'center' },
+  input: { width: '100%', height: 42, borderColor: '#DDE6D7', borderWidth: 2, borderRadius: 13, marginTop: 9, textAlign: 'center', fontSize: 18, fontWeight: '800', color: '#344B37' },
+  message: { color: '#6A855D', textAlign: 'center', fontSize: 10, marginTop: 6, lineHeight: 14 },
+  answerButton: { width: '100%', backgroundColor: '#39894F', borderRadius: 13, minHeight: 43, alignItems: 'center', justifyContent: 'center', marginTop: 9 },
+  answerButtonText: { color: '#FFFFFF', fontSize: 13, fontWeight: '900' },
+  category: { color: '#9AA194', fontSize: 9, marginTop: 8 },
 });

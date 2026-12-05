@@ -1,75 +1,33 @@
-import type { MathQuestion } from '@/types/farm';
+import type { MathQuestion, Operation } from '@/types/farm';
 
 function randomInt(min: number, max: number): number {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
-function addition(maxTotal: number): MathQuestion {
-  const first = randomInt(1, maxTotal - 1);
-  const second = randomInt(1, maxTotal - first);
-  return { prompt: `${first} + ${second} = ?`, answer: first + second };
-}
+function questionFor(operation: Operation, maxValue: number): MathQuestion {
+  if (operation === 'addition') {
+    const first = randomInt(1, maxValue - 1);
+    const second = randomInt(1, maxValue - first);
+    return { prompt: `${first} + ${second} = ?`, answer: first + second };
+  }
+  if (operation === 'subtraction') {
+    const first = randomInt(2, maxValue);
+    const second = randomInt(1, first);
+    return { prompt: `${first} − ${second} = ?`, answer: first - second };
+  }
+  if (operation === 'multiplication') {
+    const factorMax = Math.max(2, Math.min(12, Math.floor(Math.sqrt(maxValue))));
+    const first = randomInt(2, factorMax);
+    const second = randomInt(2, factorMax);
+    return { prompt: `${first} × ${second} = ?`, answer: first * second };
+  }
 
-function subtraction(maxNumber: number): MathQuestion {
-  const first = randomInt(2, maxNumber);
-  const second = randomInt(1, first);
-  return { prompt: `${first} − ${second} = ?`, answer: first - second };
-}
-
-function multiplication(): MathQuestion {
-  const first = randomInt(2, 5);
-  const second = randomInt(2, 5);
-  return { prompt: `${first} × ${second} = ?`, answer: first * second };
-}
-
-function division(): MathQuestion {
-  const answer = randomInt(2, 10);
-  const divisor = randomInt(2, 5);
+  const divisor = randomInt(2, Math.max(2, Math.min(10, Math.floor(Math.sqrt(maxValue)))));
+  const answer = randomInt(2, Math.max(2, Math.floor(maxValue / divisor)));
   return { prompt: `${answer * divisor} ÷ ${divisor} = ?`, answer };
 }
 
-function storyProblem(): MathQuestion {
-  const operation = randomInt(0, 3);
-
-  if (operation === 0) {
-    const first = randomInt(2, 10);
-    const second = randomInt(1, 10);
-    return {
-      prompt: `Há ${first} cenouras. Você colheu mais ${second}. Quantas tem?`,
-      answer: first + second,
-    };
-  }
-  if (operation === 1) {
-    const first = randomInt(5, 20);
-    const second = randomInt(1, first);
-    return {
-      prompt: `Você tinha ${first} cenouras e vendeu ${second}. Quantas sobraram?`,
-      answer: first - second,
-    };
-  }
-  if (operation === 2) {
-    const baskets = randomInt(2, 5);
-    const carrotsPerBasket = randomInt(2, 5);
-    return {
-      prompt: `Há ${baskets} cestos com ${carrotsPerBasket} cenouras cada. Quantas ao todo?`,
-      answer: baskets * carrotsPerBasket,
-    };
-  }
-
-  const baskets = randomInt(2, 5);
-  const carrotsPerBasket = randomInt(2, 5);
-  return {
-    prompt: `${baskets * carrotsPerBasket} cenouras divididas em ${baskets} cestos. Quantas em cada?`,
-    answer: carrotsPerBasket,
-  };
-}
-
-export function generateMathQuestion(level: number): MathQuestion {
-  if (level <= 1) return addition(10);
-  if (level === 2) return addition(20);
-  if (level === 3) return subtraction(20);
-  if (level === 4) return multiplication();
-  if (level === 5) return division();
-
-  return storyProblem();
+export function generateMathQuestion(level: number, operation: Operation = 'addition'): MathQuestion {
+  const maxValue = level <= 1 ? 10 : level === 2 ? 20 : Math.min(100, 20 + (level - 2) * 10);
+  return questionFor(operation, maxValue);
 }

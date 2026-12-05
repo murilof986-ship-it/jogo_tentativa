@@ -13,9 +13,11 @@ Abra o projeto no Expo Go pelo QR code exibido no terminal.
 
 ## MVP
 
-- Tela inicial e fazenda com 25 canteiros.
-- Sementes iniciais; novos pacotes custam 10 moedas e pedem uma resposta matemática.
-- Cenouras levam 20 segundos para crescer; colher rende 5 XP.
-- Venda cenouras por 10 moedas cada.
-- O nível aumenta a cada 20 XP e ajusta as perguntas de matemática.
+- Tela inicial e fazenda horizontal com 25 canteiros.
+- Milho, tomate, cenoura e morango usam, respectivamente, adição, subtração, multiplicação e divisão.
+- Cavalo, galinha, porco e vaca têm cuidado, fome, felicidade, energia e desafios da operação correspondente.
+- Plantas crescem em quatro estágios; regar e colher pedem uma conta da cultura.
+- Produtos do celeiro e dos animais podem ser vendidos por moedas.
+- Sons sintetizados originais, animais animados, clima e aparência de dia/noite acompanham a fazenda; os efeitos podem ser silenciados.
+- O nível aumenta a cada 20 XP e ajusta as perguntas sem misturar a operação de cada planta ou animal.
 - O progresso é salvo no dispositivo com AsyncStorage.
