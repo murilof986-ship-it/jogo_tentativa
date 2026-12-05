@@ -7,10 +7,10 @@ export const CROPS: Record<CropId, {
   growMs: number;
   sellPrice: number;
 }> = {
-  corn: { name: 'Milho', emoji: '🌽', operation: 'addition', growMs: 30_000, sellPrice: 12 },
-  tomato: { name: 'Tomate', emoji: '🍅', operation: 'subtraction', growMs: 25_000, sellPrice: 10 },
-  carrot: { name: 'Cenoura', emoji: '🥕', operation: 'multiplication', growMs: 20_000, sellPrice: 10 },
-  strawberry: { name: 'Morango', emoji: '🍓', operation: 'division', growMs: 35_000, sellPrice: 15 },
+  corn: { name: 'Milho', emoji: '🌽', operation: 'addition', growMs: 180_000, sellPrice: 12 },
+  tomato: { name: 'Tomate', emoji: '🍅', operation: 'subtraction', growMs: 150_000, sellPrice: 10 },
+  carrot: { name: 'Cenoura', emoji: '🥕', operation: 'multiplication', growMs: 120_000, sellPrice: 10 },
+  strawberry: { name: 'Morango', emoji: '🍓', operation: 'division', growMs: 240_000, sellPrice: 15 },
 };
 
 export const ANIMALS: Record<AnimalId, {

@@ -12,6 +12,12 @@ export const initialAnimals: Record<AnimalId, AnimalState> = {
 
 export const initialFarm: FarmState = {
   coins: 30,
+  energy: 100,
+  wood: 0,
+  stone: 0,
+  dayCount: 1,
+  clearedNodes: [],
+  villageOrderClaimed: false,
   seeds: { corn: 3, tomato: 3, carrot: 3, strawberry: 3 },
   inventory: { corn: 0, tomato: 0, carrot: 0, strawberry: 0 },
   products: { horse: 0, chicken: 0, pig: 0, cow: 0 },

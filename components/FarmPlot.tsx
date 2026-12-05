@@ -1,57 +1,56 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { memo } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { FarmPlot as FarmPlotData } from '@/types/farm';
 import { CROPS } from '@/utils/farmCatalog';
+import { PixelSprite } from '@/components/PixelSprite';
 
 type FarmPlotProps = {
   plot: FarmPlotData | null;
   now: number;
+  left: number;
+  top: number;
   onPress: () => void;
 };
 
-export function FarmPlot({ plot, now, onPress }: FarmPlotProps) {
+function FarmPlotComponent({ plot, now, left, top, onPress }: FarmPlotProps) {
   const crop = plot ? CROPS[plot.cropId] : null;
   const elapsed = plot ? now - plot.plantedAt + plot.wateredMs : 0;
   const ready = crop !== null && elapsed >= crop.growMs;
   const stage = crop ? Math.min(3, Math.floor((elapsed / crop.growMs) * 4)) : -1;
-  const cropEmoji = !crop
-    ? '＋'
-    : ready
-      ? crop.emoji
-      : stage === 0
-        ? '🌰'
-        : stage === 1
-          ? '🌱'
-          : stage === 2
-            ? crop.emoji
-            : `${crop.emoji}✨`;
+  const sprite = !plot ? 'seed' : stage <= 0 ? 'seed' : stage === 1 ? 'sprout' : plot.cropId;
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={crop ? `${crop.name}, ${ready ? 'pronta para colher' : 'crescendo'}` : 'Escolher semente para este canteiro'}
+      accessibilityLabel={crop ? `${crop.name}, ${ready ? 'pronta para colher' : 'crescendo'}` : 'Canteiro vazio'}
       onPress={onPress}
       style={({ pressed }) => [
         styles.plot,
+        { left, top },
         ready && styles.readyPlot,
-        !crop && styles.emptyPlot,
         pressed && styles.pressed,
       ]}
     >
-      <Text style={[styles.crop, !crop && styles.plus]}>{cropEmoji}</Text>
+      <View style={[styles.soil, ready && styles.readySoil]}>
+        <PixelSprite sprite={sprite} size={22} />
+        {ready ? <Text style={styles.readyMark}>✦</Text> : null}
+      </View>
       <Text style={styles.caption}>
-        {!crop ? 'plantar' : ready ? 'colher' : `${Math.max(0, Math.ceil((crop.growMs - elapsed) / 1000))}s`}
+        {!crop ? '+' : ready ? 'COLHER' : stage <= 0 ? 'SEMENTE' : stage === 1 ? 'BROTO' : 'CRESCE'}
       </Text>
     </Pressable>
   );
 }
 
+export const FarmPlot = memo(FarmPlotComponent);
+
 const styles = StyleSheet.create({
-  plot: { width: '18.5%', height: '17.5%', backgroundColor: '#AD7951', borderRadius: 9, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#986A45' },
-  emptyPlot: { backgroundColor: '#A87950', borderColor: '#C49965' },
-  readyPlot: { backgroundColor: '#79B957', borderColor: '#5D9C46' },
-  pressed: { opacity: 0.75, transform: [{ scale: 0.95 }] },
-  crop: { fontSize: 20 },
-  plus: { color: '#FFF3D7', fontSize: 18 },
-  caption: { color: '#FFF8E9', fontSize: 7, fontWeight: '900', marginTop: 1 },
+  plot: { position: 'absolute', width: 31, height: 33, alignItems: 'center', justifyContent: 'center', backgroundColor: '#805638', borderWidth: 2, borderColor: '#61442F' },
+  readyPlot: { backgroundColor: '#7CB15B', borderColor: '#D5B95E' },
+  pressed: { opacity: 0.8, transform: [{ scale: 0.92 }] },
+  soil: { width: 26, height: 25, alignItems: 'center', justifyContent: 'center', backgroundColor: '#986844', borderColor: '#B08152', borderWidth: 1 },
+  readySoil: { backgroundColor: '#8ABF5D', borderColor: '#B4DA78' },
+  readyMark: { position: 'absolute', right: 0, top: -3, color: '#FFF2A5', fontSize: 8, fontWeight: '900' },
+  caption: { color: '#F6E8C5', fontSize: 5, fontWeight: '900', marginTop: 1 },
 });

@@ -16,6 +16,12 @@ export type AnimalState = {
 
 export type FarmState = {
   coins: number;
+  energy: number;
+  wood: number;
+  stone: number;
+  dayCount: number;
+  clearedNodes: string[];
+  villageOrderClaimed: boolean;
   seeds: Record<CropId, number>;
   inventory: Record<CropId, number>;
   products: Record<AnimalId, number>;

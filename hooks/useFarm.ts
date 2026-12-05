@@ -1,15 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { loadFarm, saveFarm } from '@/storage/database';
 import type { AnimalId, CropId, FarmState } from '@/types/farm';
 import { initialFarm } from '@/utils/constants';
 import { ANIMALS, CROPS } from '@/utils/farmCatalog';
 
-const GROWTH_TIME_MS = 20_000;
-
-function withXp(farm: FarmState, amount: number): Pick<FarmState, 'xp' | 'level'> {
+function withXp(farm: FarmState, amount: number): Pick<FarmState, 'xp' | 'level' | 'energy'> {
   const xp = farm.xp + amount;
-  return { xp, level: Math.floor(xp / 20) + 1 };
+  return {
+    xp,
+    level: Math.floor(xp / 20) + 1,
+    energy: Math.max(0, farm.energy - 1),
+  };
 }
 
 export function useFarm() {
@@ -54,16 +56,17 @@ export function useFarm() {
           const animal = animals[id];
           if (animal.hunger < 100 || animal.happiness > 0 || animal.energy < 100) {
             animals[id] = {
-              hunger: Math.min(100, animal.hunger + 6),
+              hunger: Math.min(100, animal.hunger + 3),
               happiness: Math.max(0, animal.happiness - 1),
               energy: Math.min(100, animal.energy + 2),
             };
             changed = true;
           }
         }
-        return changed ? { ...current, animals } : current;
+        const energy = Math.min(100, current.energy + 4);
+        return changed || energy !== current.energy ? { ...current, animals, energy } : current;
       });
-    }, 45_000);
+    }, 120_000);
     return () => clearInterval(timer);
   }, [loading]);
 
@@ -96,7 +99,11 @@ export function useFarm() {
     setFarm((current) => {
       if (!current) return current;
       const plot = current.plots[index];
-      if (!plot || Date.now() - plot.plantedAt + plot.wateredMs >= GROWTH_TIME_MS + 15_000) {
+      if (
+        !plot ||
+        Date.now() - plot.plantedAt + plot.wateredMs >= CROPS[plot.cropId].growMs ||
+        plot.wateredMs >= 15_000
+      ) {
         return current;
       }
       const plots = [...current.plots];
@@ -109,8 +116,7 @@ export function useFarm() {
     setFarm((current) => {
       if (!current) return current;
       const plot = current.plots[index];
-      if (!plot || Date.now() - plot.plantedAt + plot.wateredMs < GROWTH_TIME_MS) return current;
-      const crop = CROPS[plot.cropId];
+      if (!plot || Date.now() - plot.plantedAt + plot.wateredMs < CROPS[plot.cropId].growMs) return current;
       const plots = [...current.plots];
       plots[index] = null;
       return {
@@ -165,6 +171,70 @@ export function useFarm() {
     });
   };
 
+  const rainGarden = useCallback(() => {
+    setFarm((current) => {
+      if (!current) return current;
+      let changed = false;
+      const plots = current.plots.map((plot) => {
+        if (!plot || plot.wateredMs >= 15_000) return plot;
+        changed = true;
+        return { ...plot, wateredMs: Math.min(15_000, plot.wateredMs + 1_000) };
+      });
+      return changed ? { ...current, plots } : current;
+    });
+  }, []);
+
+  const clearNode = (nodeId: string, resource: 'wood' | 'stone') => {
+    setFarm((current) => {
+      if (!current || current.clearedNodes.includes(nodeId)) return current;
+      return {
+        ...current,
+        [resource]: current[resource] + 1,
+        clearedNodes: [...current.clearedNodes, nodeId],
+        ...withXp(current, 1),
+      };
+    });
+  };
+
+  const advanceDay = useCallback(() => {
+    setFarm((current) => current
+      ? { ...current, dayCount: current.dayCount + 1, villageOrderClaimed: false }
+      : current,
+    );
+  }, []);
+
+  const claimVillageOrder = () => {
+    setFarm((current) => {
+      if (!current || current.villageOrderClaimed) return current;
+      const inventory = { ...current.inventory };
+      const products = { ...current.products };
+      let remaining = 3;
+
+      for (const cropId of Object.keys(inventory) as CropId[]) {
+        const delivered = Math.min(remaining, inventory[cropId]);
+        inventory[cropId] -= delivered;
+        remaining -= delivered;
+      }
+      for (const animalId of Object.keys(products) as AnimalId[]) {
+        const delivered = Math.min(remaining, products[animalId]);
+        products[animalId] -= delivered;
+        remaining -= delivered;
+      }
+      if (remaining > 0) return current;
+
+      const xp = current.xp + 5;
+      return {
+        ...current,
+        inventory,
+        products,
+        coins: current.coins + 20,
+        xp,
+        level: Math.floor(xp / 20) + 1,
+        villageOrderClaimed: true,
+      };
+    });
+  };
+
   const sellProducts = () => {
     if (!farm || saleLock.current) return 0;
     let earned = 0;
@@ -189,5 +259,21 @@ export function useFarm() {
     return earned;
   };
 
-  return { farm, now, loading, error, plant, water, harvest, buySeeds, feedAnimal, collectAnimal, sellProducts };
+  return {
+    farm,
+    now,
+    loading,
+    error,
+    plant,
+    water,
+    harvest,
+    buySeeds,
+    feedAnimal,
+    collectAnimal,
+    rainGarden,
+    clearNode,
+    advanceDay,
+    claimVillageOrder,
+    sellProducts,
+  };
 }
