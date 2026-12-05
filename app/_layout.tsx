@@ -8,7 +8,14 @@ export default function RootLayout() {
       <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="farm" options={{ orientation: 'landscape' }} />
+        <Stack.Screen
+          name="farm"
+          options={{
+            orientation: 'landscape',
+            gestureEnabled: false,
+            fullScreenGestureEnabled: false,
+          }}
+        />
       </Stack>
     </>
   );

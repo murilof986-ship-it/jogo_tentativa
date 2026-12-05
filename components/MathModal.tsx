@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { PixelSprite, type SpriteId } from '@/components/PixelSprite';
 import type { Operation } from '@/types/farm';
 import { generateMathQuestion } from '@/utils/mathGenerator';
 
@@ -9,6 +10,7 @@ type MathModalProps = {
   operation: Operation;
   title: string;
   emoji: string;
+  sprite?: SpriteId;
   description: string;
   onClose: () => void;
   onCorrect: () => void;
@@ -26,6 +28,7 @@ export function MathModal({
   operation,
   title,
   emoji,
+  sprite,
   description,
   onClose,
   onCorrect,
@@ -54,7 +57,7 @@ export function MathModal({
         <Pressable accessibilityRole="button" accessibilityLabel="Fechar" onPress={onClose} style={styles.close}>
           <Text style={styles.closeText}>✕</Text>
         </Pressable>
-        <Text style={styles.illustration}>{emoji}</Text>
+        {sprite ? <PixelSprite sprite={sprite} size={40} /> : <Text style={styles.illustration}>{emoji}</Text>}
         <Text style={styles.title}>{title}</Text>
         <Text style={styles.description}>{description}</Text>
         <View style={styles.questionBox}>
@@ -84,17 +87,17 @@ export function MathModal({
 
 const styles = StyleSheet.create({
   overlay: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 20, elevation: 20, backgroundColor: 'rgba(25,42,30,0.58)', justifyContent: 'center', alignItems: 'center', paddingHorizontal: 20 },
-  card: { width: '100%', maxWidth: 430, alignItems: 'center', backgroundColor: '#FFFEF8', borderRadius: 24, padding: 18, paddingTop: 16 },
-  close: { position: 'absolute', top: 10, right: 11, width: 30, height: 30, borderRadius: 15, backgroundColor: '#F0F3EA', alignItems: 'center', justifyContent: 'center' },
+  card: { width: '100%', maxWidth: 430, alignItems: 'center', backgroundColor: '#F3E4BD', borderColor: '#77543A', borderWidth: 4, padding: 16 },
+  close: { position: 'absolute', top: 3, right: 5, width: 30, height: 30, backgroundColor: '#E8D4A8', alignItems: 'center', justifyContent: 'center' },
   closeText: { color: '#68756A', fontSize: 14, fontWeight: '800' },
   illustration: { fontSize: 35 },
-  title: { color: '#344B37', fontSize: 18, fontWeight: '900', textAlign: 'center', marginTop: 3 },
-  description: { color: '#7C8779', fontSize: 11, textAlign: 'center', marginTop: 4, lineHeight: 16 },
-  questionBox: { width: '100%', backgroundColor: '#F0F6E8', borderRadius: 16, paddingVertical: 9, paddingHorizontal: 12, alignItems: 'center', marginTop: 11 },
+  title: { color: '#344B37', fontSize: 16, fontWeight: '900', textAlign: 'center', marginTop: 3 },
+  description: { color: '#6F6958', fontSize: 11, textAlign: 'center', marginTop: 4, lineHeight: 16 },
+  questionBox: { width: '100%', backgroundColor: '#E4EBCB', borderColor: '#9BA675', borderWidth: 2, paddingVertical: 9, paddingHorizontal: 12, alignItems: 'center', marginTop: 11 },
   question: { color: '#3C6944', fontSize: 19, fontWeight: '900', lineHeight: 25, textAlign: 'center' },
-  input: { width: '100%', height: 42, borderColor: '#DDE6D7', borderWidth: 2, borderRadius: 13, marginTop: 9, textAlign: 'center', fontSize: 18, fontWeight: '800', color: '#344B37' },
-  message: { color: '#6A855D', textAlign: 'center', fontSize: 10, marginTop: 6, lineHeight: 14 },
-  answerButton: { width: '100%', backgroundColor: '#39894F', borderRadius: 13, minHeight: 43, alignItems: 'center', justifyContent: 'center', marginTop: 9 },
+  input: { width: '100%', height: 42, borderColor: '#A3AC82', borderWidth: 2, marginTop: 9, textAlign: 'center', fontSize: 18, fontWeight: '800', color: '#344B37', backgroundColor: '#FFFAE9' },
+  message: { color: '#58754D', textAlign: 'center', fontSize: 10, marginTop: 6, lineHeight: 14 },
+  answerButton: { width: '100%', backgroundColor: '#63834A', borderColor: '#3F613C', borderWidth: 2, minHeight: 43, alignItems: 'center', justifyContent: 'center', marginTop: 9 },
   answerButtonText: { color: '#FFFFFF', fontSize: 13, fontWeight: '900' },
   category: { color: '#9AA194', fontSize: 9, marginTop: 8 },
 });

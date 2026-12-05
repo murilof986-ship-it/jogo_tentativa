@@ -108,10 +108,24 @@ function normalizeFarm(value: unknown): FarmState | null {
   const animals = value.animals === undefined
     ? initialAnimals
     : readAnimals(value.animals);
-  if (!products || !animals) return null;
+  const clearedNodes = value.clearedNodes === undefined
+    ? []
+    : Array.isArray(value.clearedNodes) && value.clearedNodes.every((node) => typeof node === 'string')
+      ? value.clearedNodes
+      : null;
+  const villageOrderClaimed = typeof value.villageOrderClaimed === 'boolean'
+    ? value.villageOrderClaimed
+    : false;
+  if (!products || !animals || !clearedNodes) return null;
 
   return {
     coins: value.coins,
+    energy: isNonNegativeInteger(value.energy) ? Math.min(100, value.energy) : initialFarm.energy,
+    wood: isNonNegativeInteger(value.wood) ? value.wood : 0,
+    stone: isNonNegativeInteger(value.stone) ? value.stone : 0,
+    dayCount: isNonNegativeInteger(value.dayCount) ? Math.max(1, value.dayCount) : 1,
+    clearedNodes,
+    villageOrderClaimed,
     seeds,
     inventory,
     products,

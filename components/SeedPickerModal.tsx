@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { PixelSprite } from '@/components/PixelSprite';
 import type { CropId } from '@/types/farm';
 import { CROPS } from '@/utils/farmCatalog';
 
@@ -30,7 +31,7 @@ export function SeedPickerModal({ seeds, onSelect, onClose }: SeedPickerModalPro
                 onPress={() => onSelect(cropId)}
                 style={styles.cropCard}
               >
-                <Text style={styles.cropEmoji}>{crop.emoji}</Text>
+                <PixelSprite sprite={cropId} size={30} />
                 <Text style={styles.cropName}>{crop.name}</Text>
                 <Text style={styles.cropCount}>🌱 {seeds[cropId]} · {crop.sellPrice} 🪙</Text>
               </Pressable>
@@ -44,14 +45,13 @@ export function SeedPickerModal({ seeds, onSelect, onClose }: SeedPickerModalPro
 
 const styles = StyleSheet.create({
   overlay: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, zIndex: 20, elevation: 20, backgroundColor: 'rgba(25,42,30,0.58)', justifyContent: 'center', alignItems: 'center', paddingHorizontal: 20 },
-  card: { width: '100%', maxWidth: 560, backgroundColor: '#FFFEF8', borderRadius: 22, padding: 18, alignItems: 'center' },
-  close: { position: 'absolute', top: 10, right: 11, width: 30, height: 30, borderRadius: 15, backgroundColor: '#F0F3EA', alignItems: 'center', justifyContent: 'center' },
+  card: { width: '100%', maxWidth: 560, backgroundColor: '#F3E4BD', borderColor: '#77543A', borderWidth: 4, padding: 16, alignItems: 'center' },
+  close: { position: 'absolute', top: 3, right: 5, width: 30, height: 30, backgroundColor: '#E8D4A8', alignItems: 'center', justifyContent: 'center' },
   closeText: { color: '#68756A', fontSize: 14, fontWeight: '800' },
-  title: { color: '#344B37', fontSize: 19, fontWeight: '900' },
-  subtitle: { color: '#7C8779', fontSize: 11, marginTop: 4, marginBottom: 13 },
+  title: { color: '#344B37', fontSize: 17, fontWeight: '900' },
+  subtitle: { color: '#6F6958', fontSize: 11, marginTop: 4, marginBottom: 13 },
   crops: { flexDirection: 'row', gap: 8, width: '100%' },
-  cropCard: { flex: 1, minHeight: 92, borderRadius: 15, backgroundColor: '#F0F6E8', alignItems: 'center', justifyContent: 'center', padding: 7 },
-  cropEmoji: { fontSize: 27 },
+  cropCard: { flex: 1, minHeight: 92, borderWidth: 2, borderColor: '#A6966C', backgroundColor: '#E4EBCB', alignItems: 'center', justifyContent: 'center', padding: 7 },
   cropName: { color: '#3F5740', fontSize: 11, fontWeight: '900', marginTop: 3 },
   cropCount: { color: '#778572', fontSize: 8, marginTop: 3 },
 });
